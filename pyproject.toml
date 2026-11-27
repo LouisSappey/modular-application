@@ -1,0 +1,21 @@
+[project]
+name = "devoteam"
+version = "0.1.0"
+description = "Pipeline multi-noeuds (LangGraph) : logs infra JSON -> anomalies -> recommandations"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "langchain>=1.4.10",
+    "langchain-anthropic>=1.7.10",
+    "langchain-google-genai>=4.4.3",
+    "langgraph>=1.2.24",
+    "python-dotenv>=1.2.4",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
