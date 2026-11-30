@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-11-27T15:10:36Z",
+  "timestamp": "2026-11-30T13:19:54Z",
   "insights": {
     "average_latency_ms": 156.02,
     "max_cpu_usage": 99.0,
@@ -13,49 +13,49 @@
       "value": 99.0,
       "threshold": 85.0,
       "severity": "high",
-      "description": "cpu_usage a dépassé 85 dans 49/500 logs (pic : 99.0)"
+      "description": "cpu_usage a dépassé 85 dans 49/500 relevés (pic : 99.0)"
     },
     {
       "metric": "memory_usage",
       "value": 92.0,
       "threshold": 85.0,
       "severity": "medium",
-      "description": "memory_usage a dépassé 85 dans 39/500 logs (pic : 92.0)"
+      "description": "memory_usage a dépassé 85 dans 39/500 relevés (pic : 92.0)"
     },
     {
       "metric": "disk_usage",
       "value": 97.0,
       "threshold": 85.0,
       "severity": "medium",
-      "description": "disk_usage a dépassé 85 dans 49/500 logs (pic : 97.0)"
+      "description": "disk_usage a dépassé 85 dans 49/500 relevés (pic : 97.0)"
     },
     {
       "metric": "latency_ms",
       "value": 384.0,
       "threshold": 250.0,
       "severity": "high",
-      "description": "latency_ms a dépassé 250 dans 49/500 logs (pic : 384.0)"
+      "description": "latency_ms a dépassé 250 dans 49/500 relevés (pic : 384.0)"
     },
     {
       "metric": "io_wait",
       "value": 14.0,
       "threshold": 10.0,
       "severity": "high",
-      "description": "io_wait a dépassé 10 dans 38/500 logs (pic : 14.0)"
+      "description": "io_wait a dépassé 10 dans 38/500 relevés (pic : 14.0)"
     },
     {
       "metric": "error_rate",
       "value": 0.13,
       "threshold": 0.05,
       "severity": "high",
-      "description": "error_rate a dépassé 0.05 dans 49/500 logs (pic : 0.13)"
+      "description": "error_rate a dépassé 0.05 dans 49/500 relevés (pic : 0.13)"
     },
     {
       "metric": "temperature_celsius",
       "value": 89.0,
       "threshold": 80.0,
       "severity": "medium",
-      "description": "temperature_celsius a dépassé 80 dans 49/500 logs (pic : 89.0)"
+      "description": "temperature_celsius a dépassé 80 dans 49/500 relevés (pic : 89.0)"
     },
     {
       "metric": "service_status.api_gateway",
@@ -82,63 +82,43 @@
   "recommendations": [
     {
       "id": "rec-1",
-      "action": "Mettre à niveau les ressources CPU et mémoire des serveurs principaux et configurer l'autoscaling.",
+      "action": "Augmenter le nombre de replicas et allouer des ressources CPU supplémentaires pour absorber les pics de charge.",
       "target": "server",
       "parameters": {
-        "cpu_target_percent": 75,
-        "memory_target_percent": 75,
-        "max_cpu_limit": 99.0
+        "cpu_limit": "4",
+        "replicas": 4
       },
-      "benefit_estimate": "Réduction du pic de CPU à moins de 75 % et de la mémoire à moins de 80 %, éliminant les saturations."
+      "benefit_estimate": "Réduction de l'utilisation maximale du CPU sous le seuil de 85% et diminution du taux d'erreur global."
     },
     {
       "id": "rec-2",
-      "action": "Nettoyer les fichiers temporaires, étendre la capacité de stockage et optimiser les E/S disque pour réduire l'attente I/O.",
-      "target": "disk",
+      "action": "Étendre la mémoire RAM allouée et redimensionner le stockage disque pour éviter la saturation.",
+      "target": "database",
       "parameters": {
-        "disk_target_usage_percent": 70,
-        "max_io_wait_percent": 5
+        "memory_limit_gb": 32,
+        "disk_size_gb": 500
       },
-      "benefit_estimate": "Baisse de l'utilisation du disque sous 70 % et réduction du pic d'io_wait de 14.0 à moins de 5 %."
+      "benefit_estimate": "Diminution de l'utilisation de la mémoire sous 85% et du disque sous 85%, évitant les arrêts intermittents."
     },
     {
       "id": "rec-3",
-      "action": "Optimiser les requêtes et ajouter des index pour réduire la latence des services et le taux d'erreur applicatif.",
-      "target": "api_gateway",
+      "action": "Optimiser la configuration du cache pour soulager la base de données et réduire le temps d'attente des E/S.",
+      "target": "cache",
       "parameters": {
-        "max_latency_ms": 200,
-        "max_error_rate": 0.02
+        "maxmemory": "8GB",
+        "maxmemory_policy": "allkeys-lru"
       },
-      "benefit_estimate": "Diminution du pic de latence de 384 ms à 200 ms et réduction du taux d'erreur sous le seuil de 2 %."
+      "benefit_estimate": "Réduction de la latence moyenne sous 250 ms et diminution de l'attente d'E/S sous 10%."
     },
     {
       "id": "rec-4",
-      "action": "Améliorer le système de ventilation, nettoyer les dissipateurs thermiques et optimiser la charge pour baisser la température.",
-      "target": "server",
-      "parameters": {
-        "max_temperature_celsius": 70
-      },
-      "benefit_estimate": "Réduction de la température maximale des serveurs de 89 °C à 70 °C pour éviter la surchauffe."
-    },
-    {
-      "id": "rec-5",
-      "action": "Mettre en place un mécanisme de haute disponibilité avec basculement automatique et redondance pour l'API Gateway et le cache.",
+      "action": "Mettre en place un équilibreur de charge redondant avec basculement automatique et un système de refroidissement actif.",
       "target": "api_gateway",
       "parameters": {
-        "replicas_api_gateway": 3,
-        "replicas_cache": 2
+        "timeout_ms": 5000,
+        "max_connections": 10000
       },
-      "benefit_estimate": "Réduction des dégradations de l'API Gateway (actuellement 13.4 %) et du cache (actuellement 6.8 %) à moins de 1 %."
-    },
-    {
-      "id": "rec-6",
-      "action": "Déployer une architecture de réplication maître-esclave avec un cluster de basculement automatique pour la base de données.",
-      "target": "database",
-      "parameters": {
-        "standby_replicas": 2,
-        "failover_timeout_seconds": 30
-      },
-      "benefit_estimate": "Élimination des périodes hors ligne de la base de données (actuellement 11.8 % des relevés) garantissant une disponibilité de 99.9 %."
+      "benefit_estimate": "Stabilisation du statut de l'API Gateway, élimination des dégradations et maintien de la température sous 80 degrés."
     }
   ],
   "service_status_summary": {
